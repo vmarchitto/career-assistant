@@ -1,0 +1,44 @@
+{
+  "recommendations": [
+    {
+      "company_name": "AAA Molybdenum Products, Inc.",
+      "fit_level": "possible",
+      "fit_reasons": [
+        "The company is listed in the chemicals industry, which is relevant to a Chemical Engineering background.",
+        "The student's process modeling and thermodynamics skills may be applicable to chemical-process work, though no specific roles or operations are provided.",
+        "The student is interested in industrial decarbonization, but the supplied information does not establish the company's work in that area."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "What kinds of chemical processes or products does the company focus on?",
+        "Are there opportunities for chemical engineers to work on process modeling, energy efficiency, or emissions reduction?"
+      ]
+    },
+    {
+      "company_name": "Advanced Surface Technologies",
+      "fit_level": "possible",
+      "fit_reasons": [
+        "The company is listed in the metals industry, which may involve industrial processes relevant to chemical engineering.",
+        "The student's process modeling and thermodynamics background could be transferable, but the supplied information does not describe the company's specific technologies or roles."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "What surface-treatment technologies or processes does the company specialize in?",
+        "How do chemical engineers contribute to process development, operations, or environmental improvement at the company?"
+      ]
+    },
+    {
+      "company_name": "AGC Biologics",
+      "fit_level": "possible",
+      "fit_reasons": [
+        "The company is listed in biotech, bioengineering, and pharmaceuticals, sectors where chemical engineering process knowledge may be relevant.",
+        "The student's thermodynamics and process modeling skills could be transferable, though no specific job requirements or openings are provided."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "What kinds of biomanufacturing or process-development work does the company conduct?",
+        "What technical skills and experience are most useful for chemical engineers pursuing roles at AGC Biologics?"
+      ]
+    }
+  ]
+}

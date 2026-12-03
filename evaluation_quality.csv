@@ -1,0 +1,13 @@
+test_id,company_name,relevance,grounding,question_usefulness,total,review_status
+E06,AGC Biologics,2,2,2,6,provisional
+E06,Agilent Technologies,2,2,1,5,provisional
+E06,Alkermes,1,2,1,4,provisional
+E07,AGC Biologics,2,2,1,5,provisional
+E07,Agilent Technologies,2,2,2,6,provisional
+E07,Alkermes,1,2,1,4,provisional
+E08,AGC Biologics,2,2,1,5,provisional
+E08,"AAA Molybdenum Products, Inc.",1,2,2,5,provisional
+E08,Agilent Technologies,2,2,2,6,provisional
+E09,AGC Biologics,2,2,2,6,provisional
+E09,"AAA Molybdenum Products, Inc.",1,2,2,5,provisional
+E09,Agilent Technologies,2,2,1,5,provisional

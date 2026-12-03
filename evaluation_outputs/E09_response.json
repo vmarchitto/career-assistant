@@ -1,0 +1,43 @@
+{
+  "recommendations": [
+    {
+      "company_name": "AGC Biologics",
+      "fit_level": "possible",
+      "fit_reasons": [
+        "The employer is listed in biotech and pharmaceuticals, which is relevant to a biochemistry background.",
+        "The student's HPLC, analytical chemistry, and data analysis skills could be applicable to analytical or quality-control work, though no specific roles or requirements are provided."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "What types of roles at AGC Biologics involve analytical chemistry, HPLC, or quality control?",
+        "What methods or experience do you look for in early-career candidates for those roles?"
+      ]
+    },
+    {
+      "company_name": "AAA Molybdenum Products, Inc.",
+      "fit_level": "possible",
+      "fit_reasons": [
+        "The employer is listed in the chemicals industry, relevant to the student's analytical chemistry skills and interest in chemical analysis.",
+        "The student's HPLC and data analysis skills may be applicable to some analytical or quality-control work, but no specific roles or requirements are provided."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "Does the company have work involving chemical analysis or quality control?",
+        "Which analytical methods are commonly used in your testing or production processes?"
+      ]
+    },
+    {
+      "company_name": "Agilent Technologies",
+      "fit_level": "possible",
+      "fit_reasons": [
+        "The employer is listed in biotech and pharmaceuticals, and the student's HPLC and analytical chemistry skills align with those broad areas.",
+        "The student's interest in chemical analysis and quality control may be relevant to analytical technology or laboratory-related work, though no specific roles or requirements are provided."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "What kinds of roles could suit a biochemistry student with HPLC and analytical chemistry experience?",
+        "For relevant early-career roles, do teams focus more on laboratory analysis, instrument applications, quality control, or another area?"
+      ]
+    }
+  ]
+}

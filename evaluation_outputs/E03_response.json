@@ -1,0 +1,43 @@
+{
+  "recommendations": [
+    {
+      "company_name": "Advanced Medical Imaging",
+      "fit_level": "stretch",
+      "fit_reasons": [
+        "The employer is listed in healthcare and medical equipment, which is adjacent to the student's bioengineering background.",
+        "The provided information does not establish a connection to the student's biopharmaceutical interests or cell culture experience."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "What kinds of roles does Advanced Medical Imaging offer that may suit a bioengineering student?",
+        "Which technical skills or experiences are most relevant to your organization's work?"
+      ]
+    },
+    {
+      "company_name": "Aegis Therapies",
+      "fit_level": "stretch",
+      "fit_reasons": [
+        "The employer is listed in healthcare and medical equipment, giving it some broad relevance to bioengineering.",
+        "The provided information does not show a direct connection to the student's biopharmaceutical interests or cell culture skills."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "What areas of work does Aegis Therapies focus on, and where might bioengineering backgrounds be relevant?",
+        "What experience or skills do you look for when considering students for early-career opportunities?"
+      ]
+    },
+    {
+      "company_name": "AGC Biologics",
+      "fit_level": "possible",
+      "fit_reasons": [
+        "The employer is listed in biotech, bioengineering, and pharmaceuticals, aligning with the student's biopharmaceutical interests.",
+        "The student's cell culture and data analysis skills may be relevant to work in the biologics sector, though no specific role requirements are provided."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "Which teams or types of work at AGC Biologics might align with a bioengineering student interested in biopharmaceuticals?",
+        "How are cell culture and data analysis used in your organization's work, and what experience do you value in students?"
+      ]
+    }
+  ]
+}

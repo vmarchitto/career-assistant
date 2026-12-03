@@ -1,0 +1,43 @@
+{
+  "recommendations": [
+    {
+      "company_name": "AGC Biologics",
+      "fit_level": "possible",
+      "fit_reasons": [
+        "The employer is listed in biotech, bioengineering, and pharmaceuticals, which is relevant to the student's biotechnology interests and quantitative biosciences background.",
+        "The student has laboratory skills in cell culture, microscopy, and PCR, but no role-specific information was provided to establish a direct match."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "What kinds of laboratory or research roles does AGC Biologics offer that may align with a quantitative biosciences background?",
+        "Which laboratory techniques or areas of experience are most useful for entry-level roles at AGC Biologics?"
+      ]
+    },
+    {
+      "company_name": "Agilent Technologies",
+      "fit_level": "possible",
+      "fit_reasons": [
+        "The employer is listed in biotech, bioengineering, and pharmaceuticals, which relates to the student's biotechnology interests.",
+        "The student's microscopy and PCR experience may be relevant to some laboratory-focused work, though no specific roles or requirements were provided."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "What teams or roles at Agilent Technologies involve laboratory research or applications of microscopy and PCR?",
+        "What experience or qualifications do you typically look for in students interested in laboratory-focused roles?"
+      ]
+    },
+    {
+      "company_name": "Alkermes",
+      "fit_level": "possible",
+      "fit_reasons": [
+        "The employer is listed in biotech, bioengineering, and pharmaceuticals, which is relevant to the student's quantitative biosciences background and biotechnology interests.",
+        "The student has laboratory research skills, but the provided information does not specify roles or technical requirements at Alkermes."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "What kinds of research or laboratory roles at Alkermes could be relevant to a student with a quantitative biosciences background?",
+        "Which laboratory skills or experiences are most valuable for students exploring opportunities at Alkermes?"
+      ]
+    }
+  ]
+}

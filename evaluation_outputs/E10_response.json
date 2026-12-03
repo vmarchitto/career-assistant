@@ -1,0 +1,43 @@
+{
+  "recommendations": [
+    {
+      "company_name": "AAA Molybdenum Products, Inc.",
+      "fit_level": "possible",
+      "fit_reasons": [
+        "The employer is listed in the chemicals industry, which is relevant to a Chemical Engineering background.",
+        "Process simulation and thermodynamics may be applicable to chemical production, though no company-specific roles or operations are provided."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "What kinds of chemical processes or products does the company focus on?",
+        "Do you have roles or projects where chemical engineering students can apply process simulation or thermodynamics?"
+      ]
+    },
+    {
+      "company_name": "Advanced Surface Technologies",
+      "fit_level": "stretch",
+      "fit_reasons": [
+        "The employer is listed in the metals industry, which may involve materials processing relevant to chemical engineering.",
+        "The supplied information does not establish a connection to the student's interests in sustainable manufacturing or renewable fuels."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "What processes or technologies does the company use for surface treatment?",
+        "Are there opportunities for chemical engineers to contribute to process development, efficiency, or sustainability work?"
+      ]
+    },
+    {
+      "company_name": "AGC Biologics",
+      "fit_level": "possible",
+      "fit_reasons": [
+        "The employer is listed in biotech and pharmaceuticals, fields where chemical engineering knowledge may be relevant to manufacturing processes.",
+        "The student's process simulation and thermodynamics skills could be applicable to process-focused work, although no specific roles are documented."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "What types of manufacturing or process engineering work are available at the company?",
+        "What technical skills or experience are most useful for students seeking to work on biomanufacturing processes?"
+      ]
+    }
+  ]
+}

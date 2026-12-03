@@ -1,0 +1,43 @@
+{
+  "recommendations": [
+    {
+      "company_name": "AGC Biologics",
+      "fit_level": "possible",
+      "fit_reasons": [
+        "The employer is listed in biotech and biopharmaceuticals, which is relevant to the student's biomanufacturing interests.",
+        "The student's cell culture and bioreactor experience may be applicable to biologics production, though no specific role information is provided."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "What types of entry-level roles involve cell culture or bioreactor work?",
+        "How does the company support early-career employees interested in biomanufacturing or process development?"
+      ]
+    },
+    {
+      "company_name": "Agilent Technologies",
+      "fit_level": "possible",
+      "fit_reasons": [
+        "The employer is listed in biotech, biomedical engineering, and pharmaceuticals, broadly related to the student's field.",
+        "The student's data analysis skills may be relevant to some work in this broad sector, but the supplied information does not identify specific roles or projects."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "Which early-career roles might connect quantitative biosciences with data analysis?",
+        "Are there teams or projects focused on biomanufacturing or metabolic engineering?"
+      ]
+    },
+    {
+      "company_name": "Alkermes",
+      "fit_level": "possible",
+      "fit_reasons": [
+        "The employer is listed in biotech and pharmaceuticals, fields related to the student's quantitative biosciences background.",
+        "The student's cell culture, bioreactor, and data analysis experience could be relevant to some biotechnology work, but no specific opening or requirements are provided."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "What entry-level roles could suit a student with cell culture, bioreactor, and data analysis experience?",
+        "Does the company have work related to biomanufacturing or metabolic engineering?"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "recommendations": [
+    {
+      "company_name": "AGC Biologics",
+      "fit_level": "possible",
+      "fit_reasons": [
+        "The employer is listed in the biotech and biopharmaceutical industry, which is relevant to the student's Quantitative Biosciences and Engineering background and computational biology interests.",
+        "The student’s Python and data analysis skills may be relevant to data-focused work, but no specific roles or requirements are provided."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "What kinds of roles at AGC Biologics involve computational biology, bioinformatics, or analysis of biological data?",
+        "Which teams or projects use Python, data analysis, or machine learning, and what experience do they look for in early-career candidates?"
+      ]
+    },
+    {
+      "company_name": "Agilent Technologies",
+      "fit_level": "possible",
+      "fit_reasons": [
+        "The employer is listed in the biotech and biopharmaceutical industry, which is relevant to the student's academic background and interests.",
+        "The student's data analysis and Python skills could be applicable to some work, though the provided information does not identify specific roles."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "Are there roles at Agilent Technologies that connect computational biology or bioinformatics with data analysis?",
+        "What kinds of technical problems do early-career employees in data-focused or biology-related teams work on?"
+      ]
+    },
+    {
+      "company_name": "Alkermes",
+      "fit_level": "possible",
+      "fit_reasons": [
+        "The employer is listed in the biotech and biopharmaceutical industry, which aligns broadly with the student's biosciences background.",
+        "The student's computational and data skills could be relevant to some positions, but no role-specific information is provided."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "Does Alkermes have teams or roles that use computational biology, bioinformatics, or machine learning?",
+        "What skills or experiences are useful for candidates seeking data-oriented work related to biological or pharmaceutical research at Alkermes?"
+      ]
+    }
+  ]
+}
