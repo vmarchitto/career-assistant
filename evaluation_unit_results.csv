@@ -1,0 +1,11 @@
+test_id,category,expected_result,actual_result,passed
+V01,Input,Returns True,Returned True,True
+V02,Input,Student major must be a non-empty string.,ValueError: Student major must be a non-empty string.,True
+V03,Input,Skills must be a list of strings.,ValueError: Skills must be a list of strings.,True
+V04,Input,Interests must be a list of strings.,ValueError: Interests must be a list of strings.,True
+V05,Input,Limit must be an integer between 1 and 5.,ValueError: Limit must be an integer between 1 and 5.,True
+V06,Output,Returns True,Returned True,True
+V07,Output,Unknown or missing employers detected.,ValueError: Unknown or missing employers detected.,True
+V08,Output,Duplicate employers detected.,ValueError: Duplicate employers detected.,True
+V09,Security,Returns True,Returned True,True
+V10,Security,Suspicious instructions detected in description,ValueError: Suspicious instructions detected in description,True
