@@ -17,6 +17,68 @@ if __name__ == "__main__":
 
 import json
 import os
+from pathlib import Path
+from itertools import zip_longest
+
+
+MAJOR_ALIASES = {
+    "quantitative_biosciences_and_engineering": ["biology"],
+    "biochemistry": ["biology", "chemistry"],
+    "qbe": ["biology"],
+    "applied_mathematics_and_statistics": ["applied_mathematics"],
+
+    "business_engineering_and_management_science": [
+        "industrial_engineering",
+        "data_science",
+        "economics"
+    ],
+
+    "ceramic_engineering": [
+        "materials_science",
+        "metallurgical_materials_engineering"
+    ],
+
+    "construction_engineering": [
+        "construction_management",
+        "civil_engineering"
+    ],
+
+    "design_engineering": [
+        "mechanical_engineering",
+        "manufacturing_engineering"
+    ],
+
+    "engineering_physics": [
+        "physics",
+        "electrical_engineering"
+    ],
+
+    "geophysical_engineering": [
+        "earth_sciences",
+        "physics",
+        "geological_engineering"
+    ],
+
+    "metallurgical_and_materials_engineering": [
+        "metallurgical_materials_engineering",
+        "materials_science"
+    ],
+
+    "petroleum_engineering": [
+        "energy_systems",
+        "geological_engineering",
+        "chemical_engineering"
+    ],
+
+    "quantum_systems_engineering": [
+        "physics",
+        "electrical_engineering",
+        "computer_engineering"
+    ]
+}
+
+
+
 
 class CareerAssistantRetriever:
     def __init__(self, base_dir="partitioned_data"):
@@ -37,15 +99,49 @@ class CareerAssistantRetriever:
         """
         candidate_companies = []
         loaded_files = set()
-
+        
         # Route via Major partition if provided
+        # Route via one or more major categories
         if student_major:
-            major_filename = f"{student_major.lower().replace(' ', '_')}.json"
-            file_path = os.path.join(self.base_dir, "by_major", major_filename)
-            if os.path.exists(file_path):
-                with open(file_path, "r", encoding="utf-8") as f:
-                    candidate_companies.extend(json.load(f))
-                    loaded_files.add(major_filename)
+            major_key = student_major.strip().lower().replace(" ", "_")
+
+            # Translate official majors into retrieval categories
+            major_names = MAJOR_ALIASES.get(major_key, [major_key])
+
+            major_dir = Path(self.base_dir) / "by_major"
+            major_groups = []
+
+            for major_name in major_names:
+                single_file = major_dir / f"{major_name}.json"
+                split_files = sorted(
+                    major_dir.glob(f"{major_name}_part*.json")
+                )
+
+                files_to_load = []
+
+                if single_file.exists():
+                    files_to_load.append(single_file)
+
+                files_to_load.extend(split_files)
+
+                group = []
+
+                for file_path in files_to_load:
+                    with file_path.open("r", encoding="utf-8") as f:
+                        group.extend(json.load(f))
+
+                    loaded_files.add(file_path.name)
+
+                major_groups.append(group)
+
+            # Alternate between categories rather than
+            # returning all Biology results before Chemistry
+            for row in zip_longest(*major_groups):
+                for company in row:
+                    if company is not None:
+                        candidate_companies.append(company)
+
+
 
         # Route via Industry partition if provided
         if target_industry:
