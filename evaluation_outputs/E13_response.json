@@ -1,0 +1,43 @@
+{
+  "recommendations": [
+    {
+      "company_name": "AAA Molybdenum Products, Inc.",
+      "fit_level": "possible",
+      "fit_reasons": [
+        "The company is listed in the chemicals industry, which is relevant to the student's chemistry background.",
+        "The student's chromatography, spectroscopy, and laboratory analysis skills could be applicable to chemical testing, but no specific roles or duties are documented."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "Does the company have roles involving analytical chemistry, laboratory testing, or instrumentation?",
+        "Which analytical techniques or instruments are used in the company's laboratory work?"
+      ]
+    },
+    {
+      "company_name": "ADA-ES, Inc.",
+      "fit_level": "possible",
+      "fit_reasons": [
+        "The employer is associated with environmental solutions, an area where chemical testing and laboratory analysis may be relevant.",
+        "The student's analytical instrumentation interests could align with environmental measurement work, though no specific roles or duties are documented."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "Do any teams perform chemical analysis or laboratory testing related to environmental work?",
+        "What kinds of analytical instruments or testing methods are used in those teams?"
+      ]
+    },
+    {
+      "company_name": "Advanced Engineering and Environmental Services (AE2S)",
+      "fit_level": "possible",
+      "fit_reasons": [
+        "The employer is listed in environmental resources and water, where chemical testing may be relevant to some work.",
+        "The student's chemistry background and laboratory analysis skills could be useful in water-related analytical work, but no specific roles or duties are documented."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "Does AE2S have work involving water chemistry, laboratory analysis, or analytical instrumentation?",
+        "What analytical methods or instruments are most relevant to chemistry-related work at AE2S?"
+      ]
+    }
+  ]
+}

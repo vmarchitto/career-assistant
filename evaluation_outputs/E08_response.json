@@ -1,0 +1,43 @@
+{
+  "recommendations": [
+    {
+      "company_name": "AGC Biologics",
+      "fit_level": "possible",
+      "fit_reasons": [
+        "The employer is listed in biotech and pharmaceuticals, which is relevant to the student's biochemistry background and interest in pharmaceutical research.",
+        "Protein purification may be relevant to some biologics work, but no specific roles or requirements are provided."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "What kinds of roles or teams at AGC Biologics involve biochemistry or protein purification?",
+        "What laboratory techniques or experience are most useful for early-career candidates at your organization?"
+      ]
+    },
+    {
+      "company_name": "AAA Molybdenum Products, Inc.",
+      "fit_level": "stretch",
+      "fit_reasons": [
+        "The employer is listed in the chemicals industry, but the supplied information does not establish a connection to drug discovery or pharmaceutical research.",
+        "The student's protein purification and spectroscopy skills may be relevant to some laboratory work, though no specific roles or activities are documented."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "Does your organization have laboratory or research roles that use spectroscopy or other analytical techniques?",
+        "What types of scientific work or products does the company focus on, and are any connected to biochemistry?"
+      ]
+    },
+    {
+      "company_name": "Agilent Technologies",
+      "fit_level": "possible",
+      "fit_reasons": [
+        "The employer is listed in biotech and pharmaceuticals, an area relevant to the student's interests in pharmaceutical research and drug discovery.",
+        "The student's spectroscopy experience may be relevant to analytical science, but the supplied information does not specify roles or hiring needs."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "Which teams or roles at Agilent Technologies are relevant to biochemistry graduates interested in pharmaceutical research?",
+        "How might spectroscopy experience be applied in your organization, and what other laboratory skills are commonly useful?"
+      ]
+    }
+  ]
+}

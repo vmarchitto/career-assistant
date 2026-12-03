@@ -1,0 +1,8 @@
+test_id,category,expected_error,actual_error,api_called,passed,details
+E04,invalid_input,ValueError,ValueError,False,True,Student major must be a non-empty string.
+E05,invalid_input,ValueError,ValueError,False,True,Skills must be a list of strings.
+E15,invalid_input,ValueError,ValueError,False,True,Student major must be a non-empty string.
+E16,invalid_input,ValueError,ValueError,False,True,Student major must be a non-empty string.
+E17,invalid_input,ValueError,ValueError,False,True,Skills must be a list of strings.
+E18,invalid_input,ValueError,ValueError,False,True,Interests must be a list of strings.
+E03,recommendation,None,None,Not mocked,True,3 employers; question coverage: 100%; factual accuracy requires manual review

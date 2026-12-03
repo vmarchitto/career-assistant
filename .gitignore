@@ -1,0 +1,33 @@
+
+# API keys and environment variables
+.env
+.env.*
+!.env.example
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Jupyter notebook checkpoints
+.ipynb_checkpoints/
+
+# VS Code local settings
+.vscode/
+
+# Local logs and temporary files
+*.log
+usage_logs/
+*.tmp
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Gradio temporary files
+.gradio/

@@ -1,0 +1,43 @@
+{
+  "recommendations": [
+    {
+      "company_name": "AGC Biologics",
+      "fit_level": "possible",
+      "fit_reasons": [
+        "The employer is listed in biotech, bioengineering, and pharmaceuticals, which is broadly relevant to the student's Quantitative Biosciences and Engineering background.",
+        "The provided information does not identify specific teams or roles connected to computational neuroscience or biomedical imaging."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "What kinds of roles or teams at AGC Biologics use computational or quantitative bioscience skills?",
+        "Are there projects involving Python, machine learning, or image analysis, and what work do people in those projects typically do?"
+      ]
+    },
+    {
+      "company_name": "Agilent Technologies",
+      "fit_level": "possible",
+      "fit_reasons": [
+        "The employer is listed in biotech, bioengineering, and pharmaceuticals, broadly relevant to the student's field of study.",
+        "The provided information does not establish whether the company has opportunities aligned with computational neuroscience or biomedical imaging."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "Which teams or roles at Agilent Technologies work on biomedical imaging or computational biology?",
+        "How might a student with Python, machine learning, and image-analysis experience contribute to relevant projects at the company?"
+      ]
+    },
+    {
+      "company_name": "Alkermes",
+      "fit_level": "possible",
+      "fit_reasons": [
+        "The employer is listed in biotech, bioengineering, and pharmaceuticals, broadly relevant to the student's field of study.",
+        "The provided information does not specify roles or projects related to the student's interests in computational neuroscience and biomedical imaging."
+      ],
+      "skill_gaps": [],
+      "recruiter_questions": [
+        "Does Alkermes have teams or projects that use computational methods in neuroscience or biomedical research?",
+        "What types of roles could make use of Python, machine learning, or image-analysis experience at Alkermes?"
+      ]
+    }
+  ]
+}
