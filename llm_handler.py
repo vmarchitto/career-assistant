@@ -13,6 +13,12 @@ import csv
 from datetime import datetime, timezone
 from pathlib import Path
 
+from validation import (
+    validate_student_input,
+    validate_recommendations,
+    check_employer_data
+)
+
 # Load environment variables from .env
 load_dotenv()
 
@@ -108,18 +114,22 @@ def generate_recommendations(
         Validated EmployerRecommendations object
     """
 
-    # STEP 1: Validate basic inputs
-    if not student_major.strip():
-        raise ValueError("Student major cannot be empty.")
 
-    if not 1 <= limit <= 5:
-        raise ValueError("Limit must be between 1 and 5.")
+    # STEP 1: Validate student inputs
+    validate_student_input(
+        student_major,
+        skills,
+        interests,
+        limit
+    )
 
+    # Build the student profile
     student = {
         "major": student_major,
         "skills": skills,
         "interests": interests
     }
+
 
     # STEP 2: Retrieve companies
     retriever = CareerAssistantRetriever()
@@ -134,16 +144,23 @@ def generate_recommendations(
             "No matching companies found in the database."
         )
 
-    # STEP 3: Prepare employer data
+
+    # STEP 3: Validate and prepare employer data
     employers = []
 
     for company in companies:
+
+        # Check the retrieved record for prompt injection
+        check_employer_data(company)
+
+        # Only add the company if it passes validation
         employers.append({
             "company_name": company.get("company_name"),
             "industry": company.get("industry"),
             "location": company.get("location"),
             "website": company.get("website")
         })
+
 
     payload = {
         "student": student,
@@ -190,23 +207,26 @@ def generate_recommendations(
     if analysis is None:
         raise RuntimeError("No validated output returned.")
 
-    expected_names = {
+    
+    # Get the employer names from our database
+    expected_names = [
         company["company_name"] for company in employers
-    }
+    ]
 
+    # Get the employer names returned by the LLM
     returned_names = [
         rec.company_name for rec in analysis.recommendations
     ]
 
-    if (
-        len(returned_names) != len(employers)
-        or len(set(returned_names)) != len(returned_names)
-        or set(returned_names) != expected_names
-    ):
-        raise ValueError(
-            "Model returned missing, duplicate, "
-            "or unknown employers."
-        )
+    # Validate the LLM's recommendations
+    validate_recommendations(
+        returned_names,
+        expected_names
+    )
+
+    # Return the validated results
+    return analysis
+
 
     # STEP 7: Return results to the caller
     return analysis
