@@ -1,6 +1,6 @@
 import os
 import time
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from typing import Literal
 
 from dotenv import load_dotenv
@@ -29,12 +29,64 @@ if not os.getenv("OPENAI_API_KEY"):
 # Create the client
 client = OpenAI()
 
+
 class EmployerAnalysis(BaseModel):
     company_name: str
     fit_level: Literal["strong", "possible", "stretch"]
     fit_reasons: list[str]
     skill_gaps: list[str]
     recruiter_questions: list[str]
+
+    @field_validator("company_name")
+    @classmethod
+    def validate_company_name(cls, value):
+        if not value.strip():
+            raise ValueError("Employer name cannot be blank.")
+
+        return value
+
+    @field_validator(
+        "fit_reasons",
+        "skill_gaps",
+        "recruiter_questions"
+    )
+    @classmethod
+    def validate_content(cls, values, info):
+        field = info.field_name
+
+        # At least one explanation
+        if field == "fit_reasons" and len(values) < 1:
+            raise ValueError(
+                "At least one fit reason is required."
+            )
+
+        # At least two recruiter questions
+        if field == "recruiter_questions" and len(values) < 2:
+            raise ValueError(
+                "At least two recruiter questions are required."
+            )
+
+        # No empty or whitespace-only entries
+        for value in values:
+            if not value.strip():
+                raise ValueError(
+                    f"{field} cannot contain blank entries."
+                )
+
+        # Recruiter questions must be distinct
+        if field == "recruiter_questions":
+            normalized = [
+                value.strip().casefold()
+                for value in values
+            ]
+
+            if len(normalized) != len(set(normalized)):
+                raise ValueError(
+                    "Recruiter questions must be distinct."
+                )
+
+        return values
+
 
 
 class EmployerRecommendations(BaseModel):
@@ -140,10 +192,10 @@ def generate_recommendations(
     )
 
     if not companies:
-        raise RuntimeError(
-            "No matching companies found in the database."
+        raise ValueError(
+            "No employers found for this major in our current database. "
+            "Please check the spelling or try a related academic major."
         )
-
 
     # STEP 3: Validate and prepare employer data
     employers = []
