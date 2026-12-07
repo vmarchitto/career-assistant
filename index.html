@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Career Fair Assistant</title>
+<style>
+  :root {
+    --ink: #1b2433; --muted: #5d6878; --line: #dfe3ea; --bg: #f5f6f8; --card: #fff;
+    --navy: #21314d; --accent: #2f6fdf;
+    --strong: #1f7a4d; --possible: #9a6a00; --stretch: #a33a3a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--navy); color: #fff; padding: 22px 32px; }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: .2px; }
+  header p { margin: 4px 0 0; opacity: .8; font-size: 14px; }
+  main { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 24px; padding: 24px 32px; max-width: 1200px; margin: 0 auto; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; padding: 16px; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+  form.card { align-self: start; position: sticky; top: 24px; }
+  h2 { font-size: 16px; margin: 0 0 14px; }
+  label { display: block; font-weight: 600; font-size: 13px; margin: 14px 0 6px; }
+  .hint { font-weight: 400; color: var(--muted); }
+  input, select { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 7px; font: inherit; background: #fff; }
+  input:focus, select:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  input[type=file] { padding: 7px; }
+  .note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+  button { margin-top: 20px; width: 100%; padding: 11px; border: 0; border-radius: 7px; background: var(--accent); color: #fff; font: 600 15px system-ui, sans-serif; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: progress; }
+  .error { background: #fdecec; color: var(--stretch); border: 1px solid #f3c4c4; border-radius: 7px; padding: 10px 12px; margin-top: 14px; }
+  .empty { color: var(--muted); text-align: center; padding: 60px 20px; }
+  #results { display: grid; gap: 16px; align-content: start; }
+  .rec header { all: unset; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .rec h3 { margin: 0; font-size: 18px; }
+  .badge { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; padding: 3px 9px; border-radius: 99px; color: #fff; white-space: nowrap; }
+  .badge.strong { background: var(--strong); } .badge.possible { background: var(--possible); } .badge.stretch { background: var(--stretch); }
+  .rec h4 { margin: 14px 0 4px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .rec ul, .rec ol { margin: 0; padding-left: 20px; }
+  .rec li { margin: 3px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Career Fair Assistant</h1>
+  <p>Find employers that fit your major and get questions to ask recruiters.</p>
+</header>
+
+<main>
+  <form id="form" class="card">
+    <h2>Your profile</h2>
+
+    <label for="resume">Resume <span class="hint">(optional PDF, fills in the fields below)</span></label>
+    <input id="resume" type="file" accept="application/pdf">
+    <p class="note">Only your major and skills are kept. Your name and contact details are never sent.</p>
+
+    <label for="major">Major</label>
+    <input id="major" list="majors" required maxlength="120" placeholder="e.g. Mechanical Engineering">
+    <datalist id="majors"></datalist>
+
+    <label for="skills">Skills <span class="hint">(comma separated)</span></label>
+    <input id="skills" placeholder="Python, SolidWorks, MATLAB">
+
+    <label for="interests">Interests <span class="hint">(comma separated)</span></label>
+    <input id="interests" placeholder="Robotics, renewable energy">
+
+    <label for="limit">Number of employers</label>
+    <select id="limit">
+      <option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option>
+    </select>
+
+    <button id="submit" type="submit">Find employers</button>
+    <div id="error" class="error" role="alert" hidden></div>
+  </form>
+
+  <section id="results" aria-live="polite">
+    <div class="card empty">Fill in your profile and click <strong>Find employers</strong>.</div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const list = s => s.split(",").map(x => x.trim()).filter(Boolean);
+
+function showError(msg) { $("error").textContent = msg; $("error").hidden = !msg; }
+
+async function api(path, body, type) {
+  const res = await fetch(path, { method: "POST", headers: { "Content-Type": type }, body });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Request failed.");
+  return data;
+}
+
+fetch("/api/majors").then(r => r.json()).then(majors => {
+  for (const m of majors) $("majors").append(new Option(m));
+});
+
+$("resume").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  showError("");
+  try {
+    const p = await api("/api/resume", file, "application/pdf");
+    if (p.suggested_major) $("major").value = p.suggested_major;
+    if (p.detected_skills.length) $("skills").value = p.detected_skills.join(", ");
+    if (!p.suggested_major) showError("Couldn't detect a single major from your resume. Please enter it.");
+  } catch (err) { showError(err.message); }
+});
+
+function el(tag, text, cls) {
+  const n = document.createElement(tag);
+  if (text) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+}
+
+function section(card, title, items, ordered) {
+  if (!items.length) return;
+  card.append(el("h4", title));
+  const ul = el(ordered ? "ol" : "ul");
+  for (const i of items) ul.append(el("li", i));
+  card.append(ul);
+}
+
+function render(recs) {
+  const out = $("results");
+  out.replaceChildren();
+  for (const r of recs) {
+    const card = el("article", "", "card rec");
+    const head = el("header");
+    head.append(el("h3", r.company_name), el("span", r.fit_level + " fit", "badge " + r.fit_level));
+    card.append(head);
+    section(card, "Why it fits", r.fit_reasons);
+    section(card, "Skill gaps", r.skill_gaps);
+    section(card, "Ask the recruiter", r.recruiter_questions, true);
+    out.append(card);
+  }
+}
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  showError("");
+  $("submit").disabled = true;
+  $("submit").textContent = "Finding employers…";
+  try {
+    const data = await api("/api/recommend", JSON.stringify({
+      major: $("major").value,
+      skills: list($("skills").value),
+      interests: list($("interests").value),
+      limit: Number($("limit").value),
+    }), "application/json");
+    render(data.recommendations);
+  } catch (err) {
+    showError(err.message);
+  } finally {
+    $("submit").disabled = false;
+    $("submit").textContent = "Find employers";
+  }
+});
+</script>
+</body>
+</html>
