@@ -636,12 +636,6 @@
         "company_type_size": "Private company with 11-50 employees"
     },
     {
-        "company_name": "Adamantium Industries (Fake)",
-        "industry": "Aerospace/Defense/Aviation",
-        "location": "Centennial, Colorado, United States",
-        "company_type_size": "Unknown"
-    },
-    {
         "company_name": "Adams County",
         "industry": "Government/Public Sector",
         "location": "Kansas City, Missouri, United States",
@@ -3936,12 +3930,6 @@
         "company_type_size": "Unknown"
     },
     {
-        "company_name": "Bogus Burgers",
-        "industry": "Mines Campus Department",
-        "location": "Raleigh, North Carolina, United States",
-        "company_type_size": "Unknown"
-    },
-    {
         "company_name": "Bohannan Huston",
         "industry": "Unknown",
         "location": "Oklahoma City, Oklahoma, United States",
@@ -5631,12 +5619,6 @@
         "company_name": "Boeing Company",
         "industry": "Aerospace/Defense/Aviation",
         "location": "Kansas City, Missouri, United States",
-        "company_type_size": "Unknown"
-    },
-    {
-        "company_name": "Bogus Burgers",
-        "industry": "Mines Campus Department",
-        "location": "Raleigh, North Carolina, United States",
         "company_type_size": "Unknown"
     },
     {
