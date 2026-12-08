@@ -6,8 +6,9 @@ A local web app that helps Colorado School of Mines students prepare for the car
 
 1. **Builds a profile from your resume.** Upload a PDF and the app extracts your major, degree, graduation year, skills, interests, suggested target roles, and short summaries of your experience and projects. Everything is filled into an editable form so you can review it before searching.
 2. **Finds matching employers.** It searches the career fair employer list (about 5,300 companies) for employers that hire your major, and ranks them by how well their industry matches your skills and interests.
-3. **Explains the fit.** For each employer, an LLM gives a fit level (strong, possible, stretch), reasons that reference your actual experience, any documented skill gaps, and at least two recruiter questions tailored to internship or full-time searches.
+3. **Prepares you for each booth.** For each employer, an LLM gives a fit level (strong, possible, stretch), a two-sentence **intro** you can say to that recruiter, the **skills to highlight** (only from your own list), reasons that reference your actual experience, any documented skill gaps, and at least two recruiter questions tailored to internship or full-time searches.
 4. **Points you to open roles.** Each employer card shows the industry, location, company size and website, plus a "Find open roles" link that searches for current openings at that company.
+5. **Prints a cheat sheet.** "Print / Save as PDF" produces a clean printout of your employers, intros and questions to bring to the fair.
 
 ## Quick start
 
@@ -33,7 +34,10 @@ The server only accepts connections from your own computer. Stop it with `Ctrl+C
    - **Experience & projects:** one item per line (max 10). The recommendations cite these.
    - **Position type:** Any, Internship or Full-time.
    - **Number of employers:** 1–5.
-3. Click **Find employers**. Results take a few seconds.
+3. Click **Find employers**. Results take a few seconds; repeating the exact same search (or re-uploading the same resume) is instant because results are cached until the server restarts.
+4. Click **Print / Save as PDF** for a printable cheat sheet.
+
+A fictional demo resume with experience and projects is in `tests/demo_resume.pdf`.
 
 ## Privacy and safety
 
@@ -41,7 +45,7 @@ The server only accepts connections from your own computer. Stop it with `Ctrl+C
 - Before resume text is sent to OpenAI, the name line, email addresses, phone numbers, links (LinkedIn, GitHub, websites) and street addresses are removed. Requests are sent with `store=False`.
   - Limitation: the name is assumed to be the first line of the resume. A resume that starts with something else (for example "RESUME") may leak the name.
 - All inputs are checked for type, size and blank values, and screened for common prompt-injection phrases. Employer records are screened too.
-- LLM output must follow a fixed schema, and any response that invents, drops or duplicates an employer is rejected.
+- LLM output must follow a fixed schema, and any response that invents, drops or duplicates an employer is retried once, then rejected. Highlighted skills are filtered to the ones the student listed.
 - Each API call's token usage and estimated cost are logged to `usage_logs/api_usage.csv` (git-ignored).
 
 ## How it works
@@ -57,7 +61,7 @@ profile ──> validation.py (input checks)
 ```
 
 - **Major mapping:** official Mines majors are mapped to the data's categories. For example, Petroleum Engineering searches Energy Systems, Geological Engineering and Chemical Engineering employers (`MAJOR_ALIASES` in `retrieval_engine.py`).
-- **Ranking:** employers whose industry or name contains words from your skills and interests come first. Ties keep the original order.
+- **Ranking:** employers whose industry or name contains words from your skills and interests come first, then employers with a known size and website. Remaining ties are mixed per major, so results aren't just the alphabetically first companies.
 - **Model:** set in `llm_handler.py` (`model="gpt-6-luna"`).
 
 ## Repo layout

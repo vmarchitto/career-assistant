@@ -15,6 +15,7 @@ if __name__ == "__main__":
 '''
 
 
+import hashlib
 import json
 import os
 import re
@@ -103,7 +104,8 @@ class CareerAssistantRetriever:
         directly to the appropriate partitioned JSON files.
 
         keywords: optional skills/interests. Companies whose industry or
-        name mentions them are moved to the front; ties keep file order.
+        name mentions them come first, then companies with a known size
+        and website; remaining ties are mixed per major (not alphabetical).
         """
         candidate_companies = []
         loaded_files = set()
@@ -183,8 +185,13 @@ class CareerAssistantRetriever:
         # ponytail: plain word matching on industry + name, the only descriptive
         # fields in the data; switch to embeddings if richer company data is added
         words = keyword_words(keywords or [])
-        if words:
-            unique_companies.sort(key=lambda comp: -match_score(comp, words))
+        salt = (student_major or "").strip().lower()
+        unique_companies.sort(key=lambda comp: (
+            -match_score(comp, words),
+            -info_score(comp),
+            # Stable per-major shuffle so results aren't always the "A" companies
+            hashlib.md5((salt + comp.get("company_name", "")).encode()).hexdigest(),
+        ))
 
         return unique_companies[:limit]
 
@@ -200,6 +207,12 @@ def keyword_words(keywords):
             if len(word) >= 3 and word not in STOP_WORDS:
                 words.add(word)
     return words
+
+
+def info_score(company):
+    """Prefer employers we can tell students more about."""
+    size = company.get("company_type_size") or "Unknown"
+    return (size != "Unknown") + bool(company.get("website"))
 
 
 def match_score(company, words):

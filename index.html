@@ -41,6 +41,26 @@
   .rec h4 { margin: 14px 0 4px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
   .rec ul, .rec ol { margin: 0; padding-left: 20px; }
   .rec li { margin: 3px 0; }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .searched { color: var(--muted); font-size: 13px; margin: 0; }
+  button.secondary { width: auto; margin: 0; padding: 7px 14px; background: #fff; color: var(--accent); border: 1px solid var(--accent); font-size: 14px; white-space: nowrap; }
+  .intro { margin: 14px 0 0; padding: 10px 14px; background: #eef3fd; border-left: 3px solid var(--accent); border-radius: 0 7px 7px 0; }
+  .intro h4 { margin: 0 0 4px; }
+  .intro p { margin: 0; font-size: 16px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .rec .chips li { margin: 0; padding: 2px 10px; border-radius: 99px; background: #e3ecfc; color: #1d4fa8; font-size: 13px; font-weight: 600; }
+  @media print {
+    body { background: #fff; color: #000; }
+    header { background: none; color: #000; padding: 0 0 8px; }
+    header p, form, .print-btn, .empty, .find-roles { display: none !important; }
+    main { display: block; padding: 0; max-width: none; }
+    #results { display: block; }
+    .toolbar { margin-bottom: 12px; }
+    .searched { color: #000; }
+    .card { border: 1px solid #bbb; box-shadow: none; break-inside: avoid; margin-bottom: 12px; }
+    .meta a { color: #000; text-decoration: none; }
+    .badge, .intro, .rec .chips li { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
 </style>
 </head>
 <body>
@@ -159,9 +179,15 @@ function section(card, title, items, ordered) {
   card.append(ul);
 }
 
-function render(recs, role, jobType) {
+function render(recs, role, jobType, searched) {
   const out = $("results");
   out.replaceChildren();
+  const toolbar = el("div", "", "toolbar");
+  const print = el("button", "Print / Save as PDF", "secondary print-btn");
+  print.type = "button";
+  print.addEventListener("click", () => window.print());
+  toolbar.append(el("p", searched, "searched"), print);
+  out.append(toolbar);
   for (const r of recs) {
     const card = el("article", "", "card rec");
     const head = el("header");
@@ -177,9 +203,20 @@ function render(recs, role, jobType) {
     if (meta.textContent) card.append(meta);
     const find = el("a", "Find open roles");
     find.href = rolesUrl(r.company_name, role, jobType); find.target = "_blank"; find.rel = "noopener noreferrer";
-    const findLine = el("p", "", "meta");
+    const findLine = el("p", "", "meta find-roles");
     findLine.append(find);
     card.append(findLine);
+    if (r.intro) {
+      const intro = el("div", "", "intro");
+      intro.append(el("h4", "Your intro"), el("p", r.intro));
+      card.append(intro);
+    }
+    if (r.skills_to_highlight?.length) {
+      card.append(el("h4", "Skills to highlight"));
+      const chips = el("ul", "", "chips");
+      for (const s of r.skills_to_highlight) chips.append(el("li", s));
+      card.append(chips);
+    }
     section(card, "Why it fits", r.fit_reasons);
     section(card, "Skill gaps", r.skill_gaps);
     section(card, "Ask the recruiter", r.recruiter_questions, true);
@@ -206,7 +243,9 @@ $("form").addEventListener("submit", async e => {
       background,
       job_type: jobType,
     }), "application/json");
-    render(data.recommendations, role, jobType);
+    const kind = { internship: "Internship", "full-time": "Full-time" }[jobType];
+    const searched = [$("major").value.trim(), kind, interests.join(", ")].filter(Boolean).join(" · ");
+    render(data.recommendations, role, jobType, searched);
   } catch (err) {
     showError(err.message);
   } finally {

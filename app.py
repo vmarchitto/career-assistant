@@ -1,5 +1,6 @@
 """Local web UI for the career assistant. Run: python app.py, then open http://127.0.0.1:8000"""
 
+import hashlib
 import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -10,6 +11,18 @@ from retrieval_engine import CareerAssistantRetriever
 
 HOST, PORT = "127.0.0.1", int(os.environ.get("PORT", 8000))
 PAGE = (Path(__file__).parent / "index.html").read_bytes()
+
+# Identical requests return instantly and cost nothing (handy for demos).
+# ponytail: in-memory, cleared at 200 entries; lost on restart
+CACHE = {}
+
+
+def cached(key, compute):
+    if key not in CACHE:
+        if len(CACHE) >= 200:
+            CACHE.clear()
+        CACHE[key] = compute()
+    return CACHE[key]
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -42,7 +55,8 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     from llm_handler import build_resume_profile
 
-                    return self._send(200, build_resume_profile(body))
+                    key = "resume:" + hashlib.sha256(body).hexdigest()
+                    return self._send(200, cached(key, lambda: build_resume_profile(body)))
                 except ValueError:
                     raise  # bad PDF: tell the student
                 except Exception as error:
@@ -64,10 +78,13 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("Request must be a JSON object.")
                 major, skills, interests = data.get("major"), data.get("skills"), data.get("interests")
                 limit = data.get("limit", 3)
-                result = generate_recommendations(
+                background, job_type = data.get("background"), data.get("job_type")
+                key = "recommend:" + json.dumps([major, skills, interests, limit, background, job_type])
+                result = cached(key, lambda: generate_recommendations(
                     student_major=major, skills=skills, interests=interests, limit=limit,
-                    background=data.get("background"), job_type=data.get("job_type"),
-                ).model_dump()
+                    background=background, job_type=job_type,
+                ).model_dump())
+                result = json.loads(json.dumps(result))  # copy: details are added below
 
                 # Re-run the same (validated, deterministic) lookup to attach
                 # employer details the LLM output doesn't carry
