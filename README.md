@@ -67,14 +67,15 @@ profile ──> validation.py (input checks)
 ## Repo layout
 
 ```
-app.py, index.html      Web UI: local server and single-page frontend
+app.py, index.html      Web UI: local server and main page
+fair.html               Career fair attendance page (/fair)
 llm_handler.py          LLM calls: resume profile and employer recommendations
 retrieval_engine.py     Finds and ranks employers for a student
 resume_guardrails.py    Safe PDF reading, major detection, contact-info removal
 resume_sort.py          Resume skill extraction (keyword list)
 validation.py           Input/output checks and prompt-injection screens
 requirements.txt        Python dependencies
-data/                   Career fair employer data
+data/                   Employer data and career_fair_fall_2026.csv
   by_major/, by_industry/, by_scale/   Employers partitioned for fast lookup
   manifest.json                        Index of partition files and counts
   extracted_companies.json             Companies parsed from the career fair PDF
@@ -123,6 +124,31 @@ You only need this if the career fair company list changes. Run from the repo ro
 3. `python scripts/preprocessing.py`: maps industries to majors and writes the partitions and `manifest.json` into `data/`.
 
 Note: steps 1–3 overwrite the data in `data/`, including the placeholder locations and the fake-company removal described below.
+
+## Career fair attendance (Fall 2026)
+
+`data/career_fair_fall_2026.csv` lists every organization at the Fall 2026 Career Days, one row per organization per day (429 rows: 219 on Day 1, 210 on Day 2).
+
+In the app:
+- **Who's at the career fair →** (top of the main page, or http://127.0.0.1:8000/fair) shows the whole list as a searchable table, with filters for day, in-person only, employers only and booths with CS listings.
+- Recommended employers that are attending show **"At the fair: Day X · Booth Y"** on their card and on the printed cheat sheet.
+
+The CSV is built from the spreadsheets in `data/Career Fair Prep/` by `python scripts/build_career_fair_csv.py` (needs `openpyxl`). That folder contains personal research notes, so it is git-ignored and not in the repo; the CSV is committed so the app works without it.
+
+| Column | Meaning |
+|---|---|
+| `day`, `track` | Day 1 (Earth, Energy, Environment) or Day 2 (EEE + Futures and Frontiers) |
+| `booth`, `booth_area` | Booth number(s) and their letter prefix (L, U, LA, UA) |
+| `attendance` | In person at a booth, resume drop only (no one there), or roaming recruiter |
+| `organization`, `organization_type` | Name, and whether it's an employer, a Mines office or a graduate school |
+| `attending_both_days` | Whether the organization is at the fair on both days |
+| `on_cs_filtered_list` | Whether the university's Computer Science filter includes it |
+| `cs_listings_found`, `cs_internships_found` | CS job listings found in pre-fair research (Sept 10, 2026), and how many are internships/co-ops |
+| `top_cs_listing*` | Highest-scored listing for that booth: title, type, score (1-10) and URL |
+| `industry`, `website` | From the app's employer database, when the name matches (about 76%) |
+| `overview` | The organization's description, shortened |
+
+Job listings were researched for CS roles only and may have closed since; scores reflect fit for one CS student's background.
 
 ## Data notes and limitations
 

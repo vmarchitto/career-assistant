@@ -1,5 +1,6 @@
 """Local web UI for the career assistant. Run: python app.py, then open http://127.0.0.1:8000"""
 
+import csv
 import hashlib
 import json
 import os
@@ -8,9 +9,21 @@ from pathlib import Path
 
 from resume_guardrails import MAX_FILE_SIZE, MINES_MAJORS, extract_safe_resume_profile
 from retrieval_engine import CareerAssistantRetriever
+from scripts.build_career_fair_csv import OUTPUT as FAIR_CSV, org_key
 
 HOST, PORT = "127.0.0.1", int(os.environ.get("PORT", 8000))
-PAGE = (Path(__file__).parent / "index.html").read_bytes()
+ROOT = Path(__file__).parent
+PAGE = (ROOT / "index.html").read_bytes()
+FAIR_PAGE = (ROOT / "fair.html").read_bytes()
+
+# Who is at the Fall 2026 career fair (built by scripts/build_career_fair_csv.py)
+FAIR_FILE = ROOT / FAIR_CSV
+FAIR = list(csv.DictReader(FAIR_FILE.open(encoding="utf-8-sig"))) if FAIR_FILE.exists() else []
+FAIR_BY_ORG = {}
+for row in FAIR:
+    FAIR_BY_ORG.setdefault(org_key(row["organization"]), []).append(
+        {k: row[k] for k in ("day", "booth", "attendance")}
+    )
 
 # Identical requests return instantly and cost nothing (handy for demos).
 # ponytail: in-memory, cleared at 200 entries; lost on restart
@@ -40,6 +53,10 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, PAGE, "text/html; charset=utf-8")
         elif self.path == "/api/majors":
             self._send(200, MINES_MAJORS)
+        elif self.path == "/fair":
+            self._send(200, FAIR_PAGE, "text/html; charset=utf-8")
+        elif self.path == "/api/fair":
+            self._send(200, FAIR)
         else:
             self._send(404, {"error": "Not found"})
 
@@ -96,6 +113,7 @@ class Handler(BaseHTTPRequestHandler):
                     company = details.get(rec["company_name"], {})
                     for field in ("industry", "location", "company_type_size", "website"):
                         rec[field] = company.get(field)
+                    rec["fair"] = FAIR_BY_ORG.get(org_key(rec["company_name"]), [])
                 return self._send(200, result)
 
             self._send(404, {"error": "Not found"})

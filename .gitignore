@@ -31,3 +31,7 @@ Thumbs.db
 
 # Gradio temporary files
 .gradio/
+
+# Personal files: never commit
+data/Career Fair Prep/
+tests/Samuel Wasserman Resume-12.pdf

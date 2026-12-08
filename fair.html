@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Career Fair: Who's There</title>
+<style>
+  :root { --ink: #1b2433; --muted: #5d6878; --line: #dfe3ea; --bg: #f5f6f8; --navy: #21314d; --accent: #2f6fdf; --tint: #eef3fc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--navy); color: #fff; padding: 22px 32px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 4px 0 0; opacity: .8; font-size: 14px; }
+  header a { color: #fff; font-size: 14px; }
+  main { padding: 24px 32px; max-width: 1300px; margin: 0 auto; }
+  .filters { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .filters input[type=search], .filters select { padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; font: inherit; }
+  .filters input[type=search] { min-width: 260px; flex: 1; }
+  .filters label { font-size: 14px; display: flex; gap: 6px; align-items: center; }
+  .count { color: var(--muted); font-size: 14px; margin: 14px 2px 8px; }
+  .table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: #fafbfc; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); position: sticky; top: 0; }
+  tr:last-child td { border-bottom: 0; }
+  td.booth { font-weight: 700; white-space: nowrap; }
+  td:first-child, td:nth-child(6) { white-space: nowrap; }
+  .tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 99px; background: var(--tint); color: var(--accent); white-space: nowrap; }
+  .tag.away { background: #fdf1e3; color: #9a6a00; }
+  .muted { color: var(--muted); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Career Fair: Who's There</h1>
+    <p>Fall 2026 Career Days: booths, attendance and CS openings found before the fair.</p>
+  </div>
+  <a href="/">← Back to employer matching</a>
+</header>
+
+<main>
+  <div class="filters">
+    <input id="q" type="search" placeholder="Search organization, booth or industry" aria-label="Search">
+    <label>Day
+      <select id="day"><option value="">Both days</option><option value="1">Day 1</option><option value="2">Day 2</option></select>
+    </label>
+    <label><input id="inperson" type="checkbox"> In person only</label>
+    <label><input id="cs" type="checkbox"> Has CS listings</label>
+    <label><input id="employers" type="checkbox"> Employers only</label>
+  </div>
+  <p id="count" class="count" aria-live="polite"></p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Day</th><th>Booth</th><th>Organization</th><th>Attendance</th><th>Industry</th><th>CS listings</th><th>Top CS listing</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let fair = [];
+
+function el(tag, text, cls) {
+  const n = document.createElement(tag);
+  if (text) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+}
+
+function render() {
+  const q = $("q").value.trim().toLowerCase();
+  const shown = fair.filter(r =>
+    (!$("day").value || r.day === $("day").value) &&
+    (!$("inperson").checked || r.attendance.startsWith("In person")) &&
+    (!$("cs").checked || Number(r.cs_listings_found) > 0) &&
+    (!$("employers").checked || r.organization_type === "Employer") &&
+    (!q || [r.organization, r.booth, r.industry].join(" ").toLowerCase().includes(q))
+  );
+  $("count").textContent = `${shown.length} of ${fair.length} booths`;
+  $("rows").replaceChildren(...shown.map(r => {
+    const tr = el("tr");
+    const org = el("td");
+    org.append(el("strong", r.organization));
+    if (r.organization_type !== "Employer") org.append(el("div", r.organization_type, "muted"));
+    if (r.attending_both_days === "Yes") org.append(el("div", "Here both days", "muted"));
+    const att = el("td");
+    att.append(el("span", r.attendance.replace(/ \(.*\)/, ""), "tag" + (r.attendance.startsWith("In person") ? "" : " away")));
+    const top = el("td");
+    if (r.top_cs_listing) {
+      // Only link real web addresses
+      const link = /^https?:\/\//i.test(r.top_cs_listing_url) ? el("a", r.top_cs_listing) : el("span", r.top_cs_listing);
+      if (link.tagName === "A") { link.href = r.top_cs_listing_url; link.target = "_blank"; link.rel = "noopener noreferrer"; }
+      top.append(link, el("div", `${r.top_cs_listing_type} · score ${r.top_cs_listing_score}/10`, "muted"));
+    } else top.append(el("span", "—", "muted"));
+    tr.append(el("td", "Day " + r.day), el("td", r.booth, "booth"), org, att, el("td", r.industry || "—"),
+              el("td", r.cs_listings_found === "0" ? "—" : `${r.cs_listings_found} (${r.cs_internships_found} intern)`), top);
+    return tr;
+  }));
+}
+
+for (const id of ["q", "day", "inperson", "cs", "employers"]) $(id).addEventListener("input", render);
+
+fetch("/api/fair").then(r => r.json()).then(rows => {
+  fair = rows;
+  if (!rows.length) $("count").textContent = "No career fair data found. Run python scripts/build_career_fair_csv.py first.";
+  else render();
+});
+</script>
+</body>
+</html>

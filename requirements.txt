@@ -3,3 +3,4 @@ pdfplumber
 pydantic
 python-dotenv
 ddgs  # only for website.py (rebuilding company websites)
+openpyxl  # only for scripts/build_career_fair_csv.py
