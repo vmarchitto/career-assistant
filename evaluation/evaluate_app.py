@@ -68,7 +68,7 @@ for case in cases:
 # Choose which recommendation case to evaluate
 if len(sys.argv) != 2:
     raise SystemExit(
-        "Usage: python evaluate_app.py E01"
+        "Usage: python -m evaluation.evaluate_app E01"
     )
 
 selected_id = sys.argv[1].upper()
