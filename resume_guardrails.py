@@ -95,12 +95,11 @@ def detect_mines_major(text):
 
 
 
-def extract_safe_resume_profile(pdf_bytes):
+def read_resume_text(pdf_bytes):
     """
-    Extract candidate skills and major from a PDF.
+    Validate an uploaded PDF and return its text.
 
-    Does not return raw resume text or contact details.
-    Does not save the uploaded PDF to disk.
+    Reads in memory only; never saves the PDF to disk.
     """
 
     # Check that we received file bytes
@@ -152,6 +151,43 @@ def extract_safe_resume_profile(pdf_bytes):
         raise ValueError(
             "No readable text found. Please use a text-based PDF."
         )
+
+    return text
+
+
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+PHONE = re.compile(r"(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}")
+URL = re.compile(r"(?:https?://|www\.)\S+|\b(?:linkedin|github)\.com/\S*", re.IGNORECASE)
+STREET = re.compile(r"^\s*\d+\s+\w+(?:\s+\w+)*\s+(?:st|street|ave|avenue|rd|road|dr|drive|blvd|ln|lane|way|ct|court)\b.*$",
+                    re.IGNORECASE | re.MULTILINE)
+
+
+def redact_contact_info(text):
+    """
+    Remove the name line and contact details before text leaves this machine.
+
+    ponytail: assumes the name is the first line (true for almost every resume);
+    a resume that starts with something else would leak the name.
+    """
+    lines = text.strip().splitlines()
+    name = lines[0].strip() if lines else ""
+    text = "\n".join(lines[1:])
+    if len(name) > 2:  # also drop the name wherever it repeats (headers, footers)
+        text = re.sub(re.escape(name), "[removed]", text, flags=re.IGNORECASE)
+    for pattern in (EMAIL, URL, PHONE, STREET):
+        text = pattern.sub("[removed]", text)
+    return text
+
+
+def extract_safe_resume_profile(pdf_bytes):
+    """
+    Extract candidate skills and major from a PDF.
+
+    Does not return raw resume text or contact details.
+    Does not save the uploaded PDF to disk.
+    """
+
+    text = read_resume_text(pdf_bytes)
 
     # Reuse existing local extraction functions
     skills = extract_skills(text)

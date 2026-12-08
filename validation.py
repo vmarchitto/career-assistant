@@ -98,6 +98,40 @@ def validate_student_input(student_major, skills, interests, limit):
 
 
 
+def validate_profile_extras(background, job_type):
+    """Check the optional resume background and position type."""
+
+    if job_type not in (None, "internship", "full-time"):
+        raise ValueError(
+            "Position type must be internship or full-time."
+        )
+
+    if background is None:
+        return True
+
+    if not isinstance(background, list) or not all(
+        isinstance(item, str) for item in background
+    ):
+        raise ValueError("Background must be a list of strings.")
+
+    if len(background) > 10:
+        raise ValueError("Too many background entries. Maximum is 10.")
+
+    for item in background:
+        if not item.strip():
+            raise ValueError("Background cannot contain blank entries.")
+
+        if len(item) > 300:
+            raise ValueError(
+                "Each background entry must be 300 characters or fewer."
+            )
+
+    # Same instruction-injection screen used for employer records
+    check_employer_data({"background": " ".join(" ".join(background).split())})
+
+    return True
+
+
 def validate_recommendations(returned_names, expected_names):
     """
     Check that the LLM returned exactly the employers

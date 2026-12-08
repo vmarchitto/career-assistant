@@ -39,7 +39,21 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if self.path == "/api/resume":
                 # PDF bytes are parsed in memory only; never written to disk
-                return self._send(200, extract_safe_resume_profile(body))
+                try:
+                    from llm_handler import build_resume_profile
+
+                    return self._send(200, build_resume_profile(body))
+                except ValueError:
+                    raise  # bad PDF: tell the student
+                except Exception as error:
+                    # AI unavailable: fall back to local keyword extraction
+                    self.log_error("Resume AI failed, using local parser: %r", error)
+                    local = extract_safe_resume_profile(body)
+                    return self._send(200, {
+                        "major": local["suggested_major"], "degree": None,
+                        "graduation_year": None, "skills": local["detected_skills"],
+                        "interests": [], "target_roles": [], "background": [],
+                    })
 
             if self.path == "/api/recommend":
                 # Imported lazily so the page still loads without an API key configured
@@ -51,7 +65,8 @@ class Handler(BaseHTTPRequestHandler):
                 major, skills, interests = data.get("major"), data.get("skills"), data.get("interests")
                 limit = data.get("limit", 3)
                 result = generate_recommendations(
-                    student_major=major, skills=skills, interests=interests, limit=limit
+                    student_major=major, skills=skills, interests=interests, limit=limit,
+                    background=data.get("background"), job_type=data.get("job_type"),
                 ).model_dump()
 
                 # Re-run the same (validated, deterministic) lookup to attach

@@ -22,8 +22,9 @@
   h2 { font-size: 16px; margin: 0 0 14px; }
   label { display: block; font-weight: 600; font-size: 13px; margin: 14px 0 6px; }
   .hint { font-weight: 400; color: var(--muted); }
-  input, select { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 7px; font: inherit; background: #fff; }
-  input:focus, select:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 7px; font: inherit; background: #fff; }
+  textarea { resize: vertical; }
+  input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   input[type=file] { padding: 7px; }
   .note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
   button { margin-top: 20px; width: 100%; padding: 11px; border: 0; border-radius: 7px; background: var(--accent); color: #fff; font: 600 15px system-ui, sans-serif; cursor: pointer; }
@@ -54,7 +55,9 @@
 
     <label for="resume">Resume <span class="hint">(optional PDF, fills in the fields below)</span></label>
     <input id="resume" type="file" accept="application/pdf">
-    <p class="note">Only your major and skills are kept. Your name and contact details are never sent.</p>
+    <p id="resume-status" class="note" role="status" hidden></p>
+    <p id="resume-summary" class="note" hidden></p>
+    <p class="note">Your resume text is sent to the AI to build your profile, with your name and contact details removed first.</p>
 
     <label for="major">Major</label>
     <input id="major" list="majors" required maxlength="120" placeholder="e.g. Mechanical Engineering">
@@ -65,6 +68,17 @@
 
     <label for="interests">Interests <span class="hint">(comma separated)</span></label>
     <input id="interests" placeholder="Robotics, renewable energy">
+
+    <label for="role">Target role</label>
+    <input id="role" maxlength="200" placeholder="e.g. Mechanical design engineer">
+
+    <label for="background">Experience &amp; projects <span class="hint">(one per line)</span></label>
+    <textarea id="background" rows="4" placeholder="Designed a drone frame in SolidWorks and ran FEA"></textarea>
+
+    <label for="jobtype">Position type</label>
+    <select id="jobtype">
+      <option value="">Any</option><option value="internship">Internship</option><option value="full-time">Full-time</option>
+    </select>
 
     <label for="limit">Number of employers</label>
     <select id="limit">
@@ -101,13 +115,34 @@ $("resume").addEventListener("change", async e => {
   const file = e.target.files[0];
   if (!file) return;
   showError("");
+  $("resume-summary").hidden = true;
+  $("resume-status").textContent = "Reading your resume…";
+  $("resume-status").hidden = false;
+  $("submit").disabled = true;
   try {
     const p = await api("/api/resume", file, "application/pdf");
-    if (p.suggested_major) $("major").value = p.suggested_major;
-    if (p.detected_skills.length) $("skills").value = p.detected_skills.join(", ");
-    if (!p.suggested_major) showError("Couldn't detect a single major from your resume. Please enter it.");
-  } catch (err) { showError(err.message); }
+    if (p.major) $("major").value = p.major;
+    if (p.skills?.length) $("skills").value = p.skills.join(", ");
+    if (p.interests?.length) $("interests").value = p.interests.join(", ");
+    if (p.target_roles?.length) $("role").value = p.target_roles[0];
+    if (p.background?.length) $("background").value = p.background.join("\n");
+    const summary = [p.degree, p.graduation_year && "Class of " + p.graduation_year].filter(Boolean).join(" · ");
+    $("resume-summary").textContent = summary;
+    $("resume-summary").hidden = !summary;
+    if (!p.major) showError("Couldn't detect a single major from your resume. Please enter it.");
+  } catch (err) {
+    showError(err.message);
+  } finally {
+    $("resume-status").hidden = true;
+    $("submit").disabled = false;
+  }
 });
+
+function rolesUrl(company, role, jobType) {
+  const kind = jobType === "internship" ? "internship" : jobType === "full-time" ? "full time" : "";
+  const q = `"${company}" ${role || ""} ${kind} jobs`.replace(/\s+/g, " ").trim();
+  return "https://www.google.com/search?q=" + encodeURIComponent(q);
+}
 
 function el(tag, text, cls) {
   const n = document.createElement(tag);
@@ -124,7 +159,7 @@ function section(card, title, items, ordered) {
   card.append(ul);
 }
 
-function render(recs) {
+function render(recs, role, jobType) {
   const out = $("results");
   out.replaceChildren();
   for (const r of recs) {
@@ -140,6 +175,11 @@ function render(recs) {
       meta.append(meta.textContent ? " · " : "", a);
     }
     if (meta.textContent) card.append(meta);
+    const find = el("a", "Find open roles");
+    find.href = rolesUrl(r.company_name, role, jobType); find.target = "_blank"; find.rel = "noopener noreferrer";
+    const findLine = el("p", "", "meta");
+    findLine.append(find);
+    card.append(findLine);
     section(card, "Why it fits", r.fit_reasons);
     section(card, "Skill gaps", r.skill_gaps);
     section(card, "Ask the recruiter", r.recruiter_questions, true);
@@ -152,14 +192,21 @@ $("form").addEventListener("submit", async e => {
   showError("");
   $("submit").disabled = true;
   $("submit").textContent = "Finding employers…";
+  const role = $("role").value.trim();
+  const jobType = $("jobtype").value || null;
+  const interests = list($("interests").value);
+  if (role && !interests.some(i => i.toLowerCase() === role.toLowerCase())) interests.push(role);
+  const background = $("background").value.split("\n").map(x => x.trim()).filter(Boolean).slice(0, 10);
   try {
     const data = await api("/api/recommend", JSON.stringify({
       major: $("major").value,
       skills: list($("skills").value),
-      interests: list($("interests").value),
+      interests,
       limit: Number($("limit").value),
+      background,
+      job_type: jobType,
     }), "application/json");
-    render(data.recommendations);
+    render(data.recommendations, role, jobType);
   } catch (err) {
     showError(err.message);
   } finally {
