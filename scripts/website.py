@@ -43,4 +43,4 @@ def find_company_websites(input_json_path, output_json_path):
 
 if __name__ == "__main__":
     # Replace with your actual file names
-    find_company_websites("extracted_companies.json", "companies_with_websites.json")
+    find_company_websites("data/extracted_companies.json", "data/companies_with_websites.json")

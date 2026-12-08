@@ -3,7 +3,7 @@ from pathlib import Path
 from resume_guardrails import extract_safe_resume_profile
 
 # Read an actual PDF
-pdf_bytes = Path("sample_test_resume.pdf").read_bytes()
+pdf_bytes = Path(Path(__file__).parent / "sample_test_resume.pdf").read_bytes()
 
 # Process it using our guardrails
 profile = extract_safe_resume_profile(pdf_bytes)

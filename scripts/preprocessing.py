@@ -67,7 +67,7 @@ def get_region(location_str):
         return "international"
     return "location_unspecified"
 
-def partition_company_data(input_json_path, base_output_dir="partitioned_data"):
+def partition_company_data(input_json_path, base_output_dir="data"):
     with open(input_json_path, "r", encoding="utf-8") as f:
         companies = json.load(f)
 
@@ -144,4 +144,4 @@ def partition_company_data(input_json_path, base_output_dir="partitioned_data"):
     print(f"Routing manifest saved to '{manifest_path}'")
 
 if __name__ == "__main__":
-    partition_company_data("companies_with_websites.json")
+    partition_company_data("data/companies_with_websites.json")

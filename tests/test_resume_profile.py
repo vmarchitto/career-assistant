@@ -1,3 +1,4 @@
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -16,7 +17,7 @@ with (
           return_value=SimpleNamespace(output_parsed=fake_profile)) as mock_api,
     patch("llm_handler.save_usage"),
 ):
-    with open("sample_test_resume.pdf", "rb") as file:
+    with open(Path(__file__).parent / "sample_test_resume.pdf", "rb") as file:
         profile = build_resume_profile(file.read())
 
 request = mock_api.call_args.kwargs

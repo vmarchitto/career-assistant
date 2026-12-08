@@ -63,6 +63,6 @@ def parse_company_pdf(pdf_path, output_json_path):
 
 if __name__ == "__main__":
     PDF_FILE = "LLMProject_CompanyNames3.pdf"
-    OUTPUT_JSON = "extracted_companies.json"
+    OUTPUT_JSON = "data/extracted_companies.json"
     
     parse_company_pdf(PDF_FILE, OUTPUT_JSON)

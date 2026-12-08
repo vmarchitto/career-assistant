@@ -82,10 +82,11 @@ MAJOR_ALIASES = {
 
 
 class CareerAssistantRetriever:
-    def __init__(self, base_dir="partitioned_data"):
-        # Repo checkouts keep the partitions next to this file
-        if not os.path.isdir(base_dir):
-            base_dir = os.path.dirname(os.path.abspath(__file__))
+    def __init__(self, base_dir=None):
+        # Partitions live in data/ next to this file, wherever it is run from
+        base_dir = base_dir or os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "data"
+        )
         self.base_dir = base_dir
         self.manifest_path = os.path.join(base_dir, "manifest.json")
         self.manifest = self._load_manifest()

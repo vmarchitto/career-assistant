@@ -1,3 +1,6 @@
+import os
+os.chdir(os.path.dirname(os.path.abspath(__file__)))  # results live in evaluation/
+
 
 import argparse
 import csv
