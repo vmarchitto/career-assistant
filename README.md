@@ -34,6 +34,7 @@ The server only accepts connections from your own computer. Stop it with `Ctrl+C
    - **Experience & projects:** one item per line (max 10). The recommendations cite these.
    - **Position type:** Any, Internship or Full-time.
    - **Number of employers:** 1–5.
+   - **Only employers at the career fair** (on by default): limits results to employers someone will meet at a booth at Fall 2026 Career Days. Resume-drop-only employers are left out. Turn it off to search all ~5,300 employers.
 3. Click **Find employers**. Results take a few seconds; repeating the exact same search (or re-uploading the same resume) is instant because results are cached until the server restarts.
 4. Click **Print / Save as PDF** for a printable cheat sheet.
 
@@ -132,6 +133,7 @@ Note: steps 1–3 overwrite the data in `data/`, including the placeholder locat
 In the app:
 - **Who's at the career fair →** (top of the main page, or http://127.0.0.1:8000/fair) shows the whole list as a searchable table, with filters for day, in-person only, employers only and booths with CS listings.
 - Recommended employers that are attending show **"At the fair: Day X · Booth Y"** on their card and on the printed cheat sheet.
+- **Only employers at the career fair** on the main form limits recommendations to the 308 attending employers that are in the app's database (in person or roaming). Fair employers not in that database (about a quarter) can't be recommended yet, because the app has no major mapping for them; they still appear on the fair page.
 
 The CSV is built from the spreadsheets in `data/Career Fair Prep/` by `python scripts/build_career_fair_csv.py` (needs `openpyxl`). That folder contains personal research notes, so it is git-ignored and not in the repo; the CSV is committed so the app works without it.
 

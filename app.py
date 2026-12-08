@@ -25,6 +25,14 @@ for row in FAIR:
         {k: row[k] for k in ("day", "booth", "attendance")}
     )
 
+# Database employers someone will meet at the fair (in person or roaming, not resume drop only)
+FAIR_IN_PERSON = {org_key(r["organization"]) for r in FAIR if not r["attendance"].startswith("Resume drop")}
+FAIR_COMPANIES = {
+    c["company_name"]
+    for c in json.loads((ROOT / "data/companies_with_websites.json").read_text(encoding="utf-8"))
+    if org_key(c["company_name"]) in FAIR_IN_PERSON
+}
+
 # Identical requests return instantly and cost nothing (handy for demos).
 # ponytail: in-memory, cleared at 200 entries; lost on restart
 CACHE = {}
@@ -96,17 +104,22 @@ class Handler(BaseHTTPRequestHandler):
                 major, skills, interests = data.get("major"), data.get("skills"), data.get("interests")
                 limit = data.get("limit", 3)
                 background, job_type = data.get("background"), data.get("job_type")
-                key = "recommend:" + json.dumps([major, skills, interests, limit, background, job_type])
+                fair_only = data.get("fair_only", False)
+                if not isinstance(fair_only, bool):
+                    raise ValueError("fair_only must be true or false.")
+                only = FAIR_COMPANIES if fair_only else None
+                key = "recommend:" + json.dumps([major, skills, interests, limit, background, job_type, fair_only])
                 result = cached(key, lambda: generate_recommendations(
                     student_major=major, skills=skills, interests=interests, limit=limit,
-                    background=background, job_type=job_type,
+                    background=background, job_type=job_type, only_companies=only,
                 ).model_dump())
                 result = json.loads(json.dumps(result))  # copy: details are added below
 
                 # Re-run the same (validated, deterministic) lookup to attach
                 # employer details the LLM output doesn't carry
                 companies = CareerAssistantRetriever().search_companies(
-                    student_major=major, limit=limit, keywords=skills + interests
+                    student_major=major, limit=limit, keywords=skills + interests,
+                    only_companies=only,
                 )
                 details = {c.get("company_name"): c for c in companies}
                 for rec in result["recommendations"]:

@@ -220,7 +220,8 @@ def generate_recommendations(
     interests: list[str],
     limit: int = 3,
     background: list[str] | None = None,
-    job_type: str | None = None
+    job_type: str | None = None,
+    only_companies: set[str] | None = None
 ) -> EmployerRecommendations:
     """
     Generate employer recommendations for a student.
@@ -263,8 +264,15 @@ def generate_recommendations(
     companies = retriever.search_companies(
         student_major=student_major,
         limit=limit,
-        keywords=skills + interests
+        keywords=skills + interests,
+        only_companies=only_companies
     )
+
+    if not companies and only_companies is not None:
+        raise ValueError(
+            "None of the career fair employers match this major. "
+            "Turn off 'Only employers at the career fair' to see all employers."
+        )
 
     if not companies:
         raise ValueError(

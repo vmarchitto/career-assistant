@@ -34,3 +34,12 @@ print("PASS: Ties prefer complete employer info, not alphabetical order")
 assert {"C++", "C#"} <= set(extract_skills("Skills: C++, C# and Python"))
 assert extract_skills("Graphics, Creoles, agreement") == []
 print("PASS: Resume skill matching")
+
+# only_companies restricts results to the given employers
+allowed = {"Lockheed Martin", "Odyssey Space Research"}
+results = retriever.search_companies(
+    student_major="Mechanical Engineering", limit=5, keywords=["Aerospace"], only_companies=allowed
+)
+assert {c["company_name"] for c in results} == allowed, results
+assert retriever.search_companies(student_major="Biology", limit=5, only_companies=set()) == []
+print("PASS: Results limited to allowed employers")

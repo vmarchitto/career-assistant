@@ -43,6 +43,8 @@
   .rec li { margin: 3px 0; }
   .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .searched { color: var(--muted); font-size: 13px; margin: 0; }
+  label.check { display: flex; gap: 8px; align-items: center; font-weight: 600; margin-top: 16px; }
+  label.check input { width: auto; margin: 0; }
   button.secondary { width: auto; margin: 0; padding: 7px 14px; background: #fff; color: var(--accent); border: 1px solid var(--accent); font-size: 14px; white-space: nowrap; }
   .intro { margin: 14px 0 0; padding: 10px 14px; background: #eef3fd; border-left: 3px solid var(--accent); border-radius: 0 7px 7px 0; }
   .intro h4 { margin: 0 0 4px; }
@@ -109,6 +111,9 @@
     <select id="limit">
       <option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option>
     </select>
+
+    <label class="check" for="faironly"><input id="faironly" type="checkbox" checked> Only employers at the career fair</label>
+    <p class="note">Employers with someone at a booth at Fall 2026 Career Days.</p>
 
     <button id="submit" type="submit">Find employers</button>
     <div id="error" class="error" role="alert" hidden></div>
@@ -241,6 +246,7 @@ $("form").addEventListener("submit", async e => {
   $("submit").textContent = "Finding employers…";
   const role = $("role").value.trim();
   const jobType = $("jobtype").value || null;
+  const fairOnly = $("faironly").checked;
   const interests = list($("interests").value);
   if (role && !interests.some(i => i.toLowerCase() === role.toLowerCase())) interests.push(role);
   const background = $("background").value.split("\n").map(x => x.trim()).filter(Boolean).slice(0, 10);
@@ -252,9 +258,10 @@ $("form").addEventListener("submit", async e => {
       limit: Number($("limit").value),
       background,
       job_type: jobType,
+      fair_only: fairOnly,
     }), "application/json");
     const kind = { internship: "Internship", "full-time": "Full-time" }[jobType];
-    const searched = [$("major").value.trim(), kind, interests.join(", ")].filter(Boolean).join(" · ");
+    const searched = [$("major").value.trim(), kind, interests.join(", "), fairOnly && "At the career fair"].filter(Boolean).join(" · ");
     render(data.recommendations, role, jobType, searched);
   } catch (err) {
     showError(err.message);

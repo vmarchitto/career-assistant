@@ -98,7 +98,7 @@ class CareerAssistantRetriever:
         with open(self.manifest_path, "r", encoding="utf-8") as f:
             return json.load(f)
 
-    def search_companies(self, student_major=None, target_region=None, target_industry=None, limit=10, keywords=None):
+    def search_companies(self, student_major=None, target_region=None, target_industry=None, limit=10, keywords=None, only_companies=None):
         """
         Retrieves matching companies based on student criteria by routing 
         directly to the appropriate partitioned JSON files.
@@ -106,6 +106,9 @@ class CareerAssistantRetriever:
         keywords: optional skills/interests. Companies whose industry or
         name mentions them come first, then companies with a known size
         and website; remaining ties are mixed per major (not alphabetical).
+
+        only_companies: optional set of company names to restrict results to
+        (e.g. employers attending the career fair).
         """
         candidate_companies = []
         loaded_files = set()
@@ -177,6 +180,8 @@ class CareerAssistantRetriever:
             name = comp.get("company_name")
             if name and name not in seen_names:
                 seen_names.add(name)
+                if only_companies is not None and name not in only_companies:
+                    continue
                 # Apply secondary post-filtering if multiple criteria were passed
                 if target_region and target_region.lower() not in comp.get("location", "").lower():
                     continue

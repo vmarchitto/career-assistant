@@ -48,3 +48,16 @@ assert calls == 1
 assert result.recommendations[0].skills_to_highlight == ["python", "SolidWorks"], result
 assert result.recommendations[0].intro
 print("PASS: Highlighted skills limited to the student's own")
+
+# No fair employers for this major: clear message, no API call
+with (
+    patch("llm_handler.CareerAssistantRetriever.search_companies", return_value=[]),
+    patch("llm_handler.client.responses.parse") as mock_api,
+):
+    try:
+        generate_recommendations("Biology", [], [], limit=3, only_companies=set())
+        raise AssertionError("Expected ValueError")
+    except ValueError as error:
+        assert "career fair" in str(error), error
+    mock_api.assert_not_called()
+print("PASS: Fair-only with no matches explains how to see all employers")
