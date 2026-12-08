@@ -17,6 +17,7 @@ if __name__ == "__main__":
 
 import json
 import os
+import re
 from pathlib import Path
 from itertools import zip_longest
 
@@ -95,10 +96,13 @@ class CareerAssistantRetriever:
         with open(self.manifest_path, "r", encoding="utf-8") as f:
             return json.load(f)
 
-    def search_companies(self, student_major=None, target_region=None, target_industry=None, limit=10):
+    def search_companies(self, student_major=None, target_region=None, target_industry=None, limit=10, keywords=None):
         """
         Retrieves matching companies based on student criteria by routing 
         directly to the appropriate partitioned JSON files.
+
+        keywords: optional skills/interests. Companies whose industry or
+        name mentions them are moved to the front; ties keep file order.
         """
         candidate_companies = []
         loaded_files = set()
@@ -175,4 +179,28 @@ class CareerAssistantRetriever:
                     continue
                 unique_companies.append(comp)
 
+        # ponytail: plain word matching on industry + name, the only descriptive
+        # fields in the data; switch to embeddings if richer company data is added
+        words = keyword_words(keywords or [])
+        if words:
+            unique_companies.sort(key=lambda comp: -match_score(comp, words))
+
         return unique_companies[:limit]
+
+
+# Words too common to tell employers apart
+STOP_WORDS = {"and", "the", "for", "with", "engineering", "engineer", "science", "design"}
+
+
+def keyword_words(keywords):
+    words = set()
+    for keyword in keywords:
+        for word in re.findall(r"[a-z0-9]+", keyword.lower()):
+            if len(word) >= 3 and word not in STOP_WORDS:
+                words.add(word)
+    return words
+
+
+def match_score(company, words):
+    text = f"{company.get('industry', '')} {company.get('company_name', '')}".lower()
+    return sum(word in text for word in words)

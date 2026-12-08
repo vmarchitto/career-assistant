@@ -44,11 +44,23 @@ def extract_skills(text):
     Scans for a common 'Skills' header and extracts subsequent technical keywords.
     """
     common_skills = [
-        "Python", "Java", "C++", "JavaScript", "SQL", "React", "Docker", 
-        "Git", "Machine Learning", "Data Analysis", "AutoCAD", "SolidWorks",
-        "Matlab", "Project Management", "Agile", "Linux", "AWS", "TensorFlow"
+        "Python", "Java", "C++", "C#", "JavaScript", "TypeScript", "SQL", "R Studio",
+        "React", "Docker", "Kubernetes", "Git", "Linux", "AWS", "Azure",
+        "Machine Learning", "Data Analysis", "TensorFlow", "PyTorch", "Pandas",
+        "NumPy", "Tableau", "Power BI", "Excel", "Statistics",
+        "AutoCAD", "SolidWorks", "Fusion 360", "Creo", "CATIA", "Revit", "Civil 3D",
+        "ANSYS", "FEA", "CFD", "GD&T", "3D Printing",
+        "Matlab", "Simulink", "LabVIEW", "Arduino", "Raspberry Pi", "PLC",
+        "Circuit Design", "PCB Design", "Verilog", "VHDL",
+        "ArcGIS", "GIS", "Surveying", "Petrel", "Leapfrog",
+        "PCR", "Cell Culture", "HPLC", "Spectroscopy", "Chromatography", "Microscopy",
+        "Six Sigma", "Lean Manufacturing", "Project Management", "Agile"
     ]
-    found_skills = [skill for skill in common_skills if re.search(r'\b' + re.escape(skill) + r'\b', text, re.IGNORECASE)]
+    # Lookarounds instead of \b so skills ending in symbols (C++, C#) still match
+    found_skills = [
+        skill for skill in common_skills
+        if re.search(r"(?<!\w)" + re.escape(skill) + r"(?!\w)", text, re.IGNORECASE)
+    ]
     return found_skills
 
 def extract_education(text):

@@ -1,12 +1,14 @@
 """Local web UI for the career assistant. Run: python app.py, then open http://127.0.0.1:8000"""
 
 import json
+import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from resume_guardrails import MAX_FILE_SIZE, MINES_MAJORS, extract_safe_resume_profile
+from retrieval_engine import CareerAssistantRetriever
 
-HOST, PORT = "127.0.0.1", 8000
+HOST, PORT = "127.0.0.1", int(os.environ.get("PORT", 8000))
 PAGE = (Path(__file__).parent / "index.html").read_bytes()
 
 
@@ -44,13 +46,25 @@ class Handler(BaseHTTPRequestHandler):
                 from llm_handler import generate_recommendations
 
                 data = json.loads(body)
+                if not isinstance(data, dict):
+                    raise ValueError("Request must be a JSON object.")
+                major, skills, interests = data.get("major"), data.get("skills"), data.get("interests")
+                limit = data.get("limit", 3)
                 result = generate_recommendations(
-                    student_major=data.get("major"),
-                    skills=data.get("skills"),
-                    interests=data.get("interests"),
-                    limit=data.get("limit", 3),
+                    student_major=major, skills=skills, interests=interests, limit=limit
+                ).model_dump()
+
+                # Re-run the same (validated, deterministic) lookup to attach
+                # employer details the LLM output doesn't carry
+                companies = CareerAssistantRetriever().search_companies(
+                    student_major=major, limit=limit, keywords=skills + interests
                 )
-                return self._send(200, result.model_dump())
+                details = {c.get("company_name"): c for c in companies}
+                for rec in result["recommendations"]:
+                    company = details.get(rec["company_name"], {})
+                    for field in ("industry", "company_type_size", "website"):
+                        rec[field] = company.get(field)
+                return self._send(200, result)
 
             self._send(404, {"error": "Not found"})
         except (ValueError, json.JSONDecodeError) as error:

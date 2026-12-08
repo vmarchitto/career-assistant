@@ -1,0 +1,5 @@
+openai
+pdfplumber
+pydantic
+python-dotenv
+ddgs  # only for website.py (rebuilding company websites)

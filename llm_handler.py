@@ -188,7 +188,8 @@ def generate_recommendations(
 
     companies = retriever.search_companies(
         student_major=student_major,
-        limit=limit
+        limit=limit,
+        keywords=skills + interests
     )
 
     if not companies:
@@ -210,6 +211,7 @@ def generate_recommendations(
             "company_name": company.get("company_name"),
             "industry": company.get("industry"),
             "location": company.get("location"),
+            "company_type_size": company.get("company_type_size"),
             "website": company.get("website")
         })
 

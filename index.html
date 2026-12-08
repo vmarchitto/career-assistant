@@ -35,6 +35,8 @@
   .rec h3 { margin: 0; font-size: 18px; }
   .badge { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; padding: 3px 9px; border-radius: 99px; color: #fff; white-space: nowrap; }
   .badge.strong { background: var(--strong); } .badge.possible { background: var(--possible); } .badge.stretch { background: var(--stretch); }
+  .meta { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+  .meta a { color: var(--accent); }
   .rec h4 { margin: 14px 0 4px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
   .rec ul, .rec ol { margin: 0; padding-left: 20px; }
   .rec li { margin: 3px 0; }
@@ -130,6 +132,14 @@ function render(recs) {
     const head = el("header");
     head.append(el("h3", r.company_name), el("span", r.fit_level + " fit", "badge " + r.fit_level));
     card.append(head);
+    const meta = el("p", [r.industry, r.company_type_size].filter(x => x && x !== "Unknown").join(" · "), "meta");
+    // Only link real web addresses; never javascript: or other schemes
+    if (/^https?:\/\//i.test(r.website || "")) {
+      const a = el("a", r.website.replace(/^https?:\/\/(www\.)?/i, "").split("/")[0]);
+      a.href = r.website; a.target = "_blank"; a.rel = "noopener noreferrer";
+      meta.append(meta.textContent ? " · " : "", a);
+    }
+    if (meta.textContent) card.append(meta);
     section(card, "Why it fits", r.fit_reasons);
     section(card, "Skill gaps", r.skill_gaps);
     section(card, "Ask the recruiter", r.recruiter_questions, true);
