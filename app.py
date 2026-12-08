@@ -62,7 +62,7 @@ class Handler(BaseHTTPRequestHandler):
                 details = {c.get("company_name"): c for c in companies}
                 for rec in result["recommendations"]:
                     company = details.get(rec["company_name"], {})
-                    for field in ("industry", "company_type_size", "website"):
+                    for field in ("industry", "location", "company_type_size", "website"):
                         rec[field] = company.get(field)
                 return self._send(200, result)
 

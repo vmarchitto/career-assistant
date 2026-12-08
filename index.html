@@ -132,7 +132,7 @@ function render(recs) {
     const head = el("header");
     head.append(el("h3", r.company_name), el("span", r.fit_level + " fit", "badge " + r.fit_level));
     card.append(head);
-    const meta = el("p", [r.industry, r.company_type_size].filter(x => x && x !== "Unknown").join(" · "), "meta");
+    const meta = el("p", [r.industry, r.location, r.company_type_size].filter(x => x && x !== "Unknown").join(" · "), "meta");
     // Only link real web addresses; never javascript: or other schemes
     if (/^https?:\/\//i.test(r.website || "")) {
       const a = el("a", r.website.replace(/^https?:\/\/(www\.)?/i, "").split("/")[0]);
